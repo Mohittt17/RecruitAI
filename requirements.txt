@@ -1,0 +1,42 @@
+# RecruitAI — Python dependencies
+# Install with:  pip install -r requirements.txt
+
+# ── Core NLP & ML ──────────────────────────────────────
+sentence-transformers>=2.7.0
+spacy>=3.7.0
+scikit-learn>=1.4.0
+numpy>=1.26.0
+pandas>=2.2.0
+
+# ── PDF parsing ────────────────────────────────────────
+pdfplumber>=0.11.0
+
+# ── Vector search ──────────────────────────────────────
+faiss-cpu>=1.8.0
+
+# ── Visualisation ──────────────────────────────────────
+plotly>=5.22.0
+
+# ── Web UI (Streamlit) ────────────────────────────────
+streamlit>=1.35.0
+
+# ── Backend (FastAPI) ─────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9      # file uploads in FastAPI
+httpx>=0.27.0                 # async HTTP (Google OAuth)
+
+# ── Auth & Security ───────────────────────────────────
+python-jose[cryptography]>=3.3.0   # JWT
+bcrypt>=4.1.0                       # password hashing
+passlib[bcrypt]>=1.7.4
+
+# ── Database ──────────────────────────────────────────
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.9       # PostgreSQL adapter (optional for prod)
+
+# ── Config ────────────────────────────────────────────
+python-dotenv>=1.0.0
+
+# ── Rate limiting ─────────────────────────────────────
+slowapi>=0.1.9

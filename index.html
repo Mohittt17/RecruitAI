@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RecruitAI</title>
+<meta name="description" content="AI-powered recruitment platform"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authScreen">
+  <div class="auth-left">
+    <h1>Hire smarter.<br/>Hire faster.</h1>
+    <p>RecruitAI uses intelligent resume parsing and AI matching to help you find the best candidates in minutes, not days.</p>
+    <div class="auth-feature"><span class="auth-feature-dot"></span>AI-powered candidate ranking and scoring</div>
+    <div class="auth-feature"><span class="auth-feature-dot"></span>Smart skill gap analysis and insights</div>
+    <div class="auth-feature"><span class="auth-feature-dot"></span>Batch processing for PDF, ZIP, and CSV</div>
+    <div class="auth-feature"><span class="auth-feature-dot"></span>Exportable reports and hiring analytics</div>
+    <div class="auth-trust">Trusted by 2,400+ recruiters across 180 companies</div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form">
+      <div id="loginView">
+        <div class="auth-form-title">Welcome back</div>
+        <div class="auth-form-sub">Sign in to your account</div>
+        <button class="btn btn-google" onclick="googleAuth()"><svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>Continue with Google</button>
+        <div class="or-divider">or</div>
+        <div class="field"><label class="label">Email</label><input class="input" id="lEmail" type="email" placeholder="you@company.com"/></div>
+        <div class="field"><label class="label">Password</label><input class="input" id="lPass" type="password" placeholder="Your password"/></div>
+        <button class="btn btn-primary btn-block btn-lg" onclick="doLogin()">Sign in</button>
+        <div class="auth-err" id="lErr"></div>
+        <div class="auth-switch">Don't have an account? <a onclick="showSignup()">Create one</a></div>
+      </div>
+      <div id="signupView" style="display:none">
+        <div class="auth-form-title">Create your account</div>
+        <div class="auth-form-sub">Start screening candidates in minutes</div>
+        <div class="role-tabs">
+          <div class="role-tab on" onclick="setRole('recruiter',this)">Recruiter<small>I'm hiring</small></div>
+          <div class="role-tab" onclick="setRole('candidate',this)">Candidate<small>I'm looking</small></div>
+        </div>
+        <div class="field"><label class="label">Full Name</label><input class="input" id="sName" type="text" placeholder="Jane Smith"/></div>
+        <div class="field"><label class="label">Email</label><input class="input" id="sEmail" type="email" placeholder="you@company.com" oninput="onEmailInput(this)"/></div>
+        <div id="recruiterFields">
+          <div class="field"><label class="label">Company Name</label><input class="input" id="sCompany" type="text" placeholder="Your company"/></div>
+        </div>
+        <div class="field">
+          <label class="label">Password</label>
+          <input class="input" id="sPass" type="password" placeholder="Min 6 characters" oninput="checkPw(this.value)"/>
+          <div class="pw-meter" id="pwMeter"><div class="pw-bar"></div><div class="pw-bar"></div><div class="pw-bar"></div></div>
+          <div class="pw-label" id="pwLabel"></div>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" onclick="doSignup()">Create account</button>
+        <div class="auth-err" id="sErr"></div>
+        <div class="auth-switch">Already have an account? <a onclick="showLogin()">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">Recruit<span>AI</span></div>
+      <div class="sb-user">
+        <div class="sb-av" id="sbAv">R</div>
+        <div style="overflow:hidden;flex:1"><div class="sb-name" id="sbName">User</div><div class="sb-email" id="sbEmail">email</div></div>
+        <span class="sb-role-badge" id="sbRole">recruiter</span>
+      </div>
+    </div>
+    <div class="sb-nav" id="sidebarNav"></div>
+    <div class="sb-foot">
+      <button class="btn btn-secondary btn-block btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div><div class="topbar-title" id="tbTitle">Dashboard</div><div class="topbar-sub" id="tbSub"></div></div>
+      <div class="topbar-right"><span style="font-size:.78rem;color:var(--t3)">API</span><span style="width:7px;height:7px;border-radius:50%;background:var(--gn);display:block"></span></div>
+    </div>
+    <div class="scroll-area" id="mainScroll">
+
+      <!-- RECRUITER: SCREENING -->
+      <div id="p-screening" class="panel on">
+        <div class="screen-grid">
+          <div class="card">
+            <div class="section-label">Job Description</div>
+            <textarea class="input" id="jobDesc" placeholder="Paste the full job description here. Include skills, experience level, and responsibilities for best AI matching."></textarea>
+          </div>
+          <div class="card">
+            <div class="section-label">Upload Resumes</div>
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+              <div class="drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+              <div class="drop-title">Drop files here or click to browse</div>
+              <div class="drop-hint">PDF, ZIP, or CSV files accepted</div>
+            </div>
+            <input type="file" id="fileInput" multiple accept=".pdf,.zip,.csv"/>
+            <div class="file-tags" id="fileTags"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;margin-bottom:24px">
+          <button class="btn btn-primary btn-lg" style="min-width:240px" id="runBtn" onclick="runScreening()">Run Screening</button>
+        </div>
+        <div class="prog-wrap" id="progWrap">
+          <div class="prog-lbl"><span id="progLbl">Processing...</span><span id="progPct">0%</span></div>
+          <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+        </div>
+        <div id="resultsArea" style="display:none">
+          <div id="topResult"></div>
+          <div class="metrics" id="metricsRow"></div>
+          <div class="chart-grid"><div class="chart-card"><div id="cDist"></div></div><div class="chart-card"><div id="cPie"></div></div></div>
+          <div class="chart-card" style="margin-bottom:20px"><div id="cBar"></div></div>
+          <div class="section-label">Skill Intelligence</div>
+          <div class="chart-grid" style="margin-bottom:20px"><div class="chart-card"><div id="cSkills"></div></div><div class="chart-card"><div id="cMissing"></div></div></div>
+          <div class="section-label">Candidate Rankings</div>
+          <div class="filter-row">
+            <label>Min Match: <strong id="sv" style="color:var(--pr)">0%</strong></label>
+            <input type="range" id="minS" min="0" max="100" value="0" step="5" oninput="filterC()"/>
+            <select class="input" style="width:auto;min-width:140px" id="sortBy" onchange="filterC()"><option value="match">Sort: Match</option><option value="skill">Sort: Skills</option><option value="exp">Sort: Experience</option></select>
+          </div>
+          <div id="candList"></div>
+          <div class="section-label" style="margin-top:20px">Search Candidates</div>
+          <input class="search-input" id="srchInput" placeholder="e.g. Python developer with ML experience..." oninput="doSearch()"/>
+          <div id="srchResults"></div>
+          <details style="margin-top:16px"><summary>Full Results Table</summary><div class="tbl-wrap"><table id="rTable"></table></div><button class="btn btn-secondary btn-sm" onclick="exportCSV()" style="margin-top:12px">Export CSV</button></details>
+        </div>
+      </div>
+
+      <!-- CANDIDATE: DASHBOARD -->
+      <div id="p-cand-dash" class="panel">
+        <div class="card" style="max-width:480px;text-align:center;margin-bottom:20px">
+          <div class="section-label">Profile Strength</div>
+          <div class="progress-ring" id="profileRing"></div>
+          <div class="profile-strength-label" id="profilePct">0% Complete</div>
+        </div>
+        <div class="section-label">Suggestions to Improve</div>
+        <div id="candSuggestions"></div>
+        <div class="section-label" style="margin-top:20px">Matching Jobs</div>
+        <div id="candJobs"><div class="empty-state"><div class="empty-state-title">No matches yet</div><p>Complete your profile and upload a resume to see matching opportunities</p></div></div>
+      </div>
+
+      <!-- HISTORY -->
+      <div id="p-history" class="panel">
+        <button class="btn btn-ghost btn-sm" onclick="clearHistory()" style="margin-bottom:12px">Clear history</button>
+        <div id="histList"></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="p-profile" class="panel">
+        <div class="profile-card">
+          <div class="profile-av" id="acAv">R</div>
+          <div class="profile-name" id="acName">User</div>
+          <div class="profile-email" id="acEmail">email</div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-val" id="acTotal">0</div><div class="stat-lbl">Screenings</div></div>
+            <div class="stat-box"><div class="stat-val" id="acCands">0</div><div class="stat-lbl">Candidates scored</div></div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="doLogout()">Sign out of account</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
